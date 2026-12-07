@@ -278,6 +278,12 @@ def score_two_stage(deals):
         context = build_decision_context(deals)
         scores = call_gemini_decision(context, deals, config.DECISION_MODEL, api_key)
 
+        ranked = sorted(
+            [(i, scores.get(i, 0.0)) for i in range(len(deals))],
+            key=lambda x: x[1],
+            reverse=True,
+        )
+
         survivors = []
         for i, d in enumerate(deals):
             score_val = scores.get(i, 0.0)
@@ -292,23 +298,32 @@ def score_two_stage(deals):
         # Ensure top candidate deals reach Stage 2: if fewer than 4 passed,
         # include the highest-scoring deals (as long as score >= 0.05) up to 6 deals.
         if len(survivors) < 4:
-            ranked = sorted(
-                [(i, scores.get(i, 0.0)) for i in range(len(deals))],
-                key=lambda x: x[1],
-                reverse=True,
-            )
             survivor_ids = {d["id"] for d in survivors}
             for idx, s in ranked[:6]:
                 if s >= 0.05 and deals[idx]["id"] not in survivor_ids:
                     survivors.append({**deals[idx], "_stage1_score": s})
 
-        if not survivors:
-            print("No deals met Stage 1 criteria. Exiting without Stage 2 call.")
-            return []
+        passed_ids = {d["id"] for d in survivors}
 
         # Sort survivors by stage 1 score descending if more than max_candidates
         survivors.sort(key=lambda x: x.get("_stage1_score", 0.0), reverse=True)
         survivors = survivors[: config.MAX_CANDIDATES]
+        s2_ids = {d["id"] for d in survivors}
+
+        for idx, s in ranked:
+            did = deals[idx]["id"]
+            if did in s2_ids:
+                tag = "-> S2"
+            elif did in passed_ids:
+                tag = "CUT  "
+            else:
+                tag = "DROP "
+            title = (deals[idx].get("title") or "")[:80]
+            print(f"  [{s:.2f}] {tag} | {title}")
+
+        if not survivors:
+            print("No deals met Stage 1 criteria. Exiting without Stage 2 call.")
+            return []
 
         print(f"Stage 2: verifying and generating reasons for {len(survivors)} survivor(s)...")
         picks = score(survivors)
@@ -396,9 +411,10 @@ def main():
     filtered = []
     dropped = 0
     for d in deals:
-        rej, _ = is_hard_reject(d)
+        rej, reason = is_hard_reject(d)
         if rej:
             dropped += 1
+            print(f"  pre-filter drop ({reason}): {(d.get('title') or '')[:80]}")
         else:
             filtered.append(d)
     if dropped:
