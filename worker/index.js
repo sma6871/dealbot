@@ -123,10 +123,42 @@ const DRAFT_KB = {
 };
 
 const BATCH_KB = {
-  inline_keyboard: [[
-    { text: "👍", callback_data: "batch_up" },
-    { text: "👎", callback_data: "batch_down" },
-  ]],
+  inline_keyboard: [
+    [
+      { text: "🔥 Would post", callback_data: "batch_hot" },
+      { text: "👍 Right vibe, not enough", callback_data: "batch_good" },
+    ],
+    [
+      { text: "😐 Meh", callback_data: "batch_meh" },
+      { text: "❌ Never", callback_data: "batch_never" },
+    ],
+  ],
+};
+
+const BATCH_NEVER_REASON_KB = {
+  inline_keyboard: [
+    [
+      { text: "👥 Wrong audience", callback_data: "batch_reason:wrong_audience" },
+      { text: "💸 Weak discount", callback_data: "batch_reason:weak_discount" },
+    ],
+    [
+      { text: "🏪 Bad shop/brand", callback_data: "batch_reason:bad_shop" },
+      { text: "⏭ Skip reason", callback_data: "batch_reason:skip" },
+    ],
+  ],
+};
+
+const BATCH_ACTIONS = {
+  batch_hot: { note: "🔥 Would post" },
+  batch_good: { note: "👍 Right vibe, not enough" },
+  batch_meh: { note: "😐 Meh" },
+};
+
+const BATCH_NEVER_REASONS = {
+  wrong_audience: "Wrong audience",
+  weak_discount: "Weak discount",
+  bad_shop: "Bad shop/brand",
+  skip: "",
 };
 
 // ---------- LLM ----------
@@ -396,11 +428,15 @@ async function handleCallback(env, cb) {
     return;
   }
 
-  // --- batch stage: thumbs for rule training only, never posts ---
-  if (action === "batch_up" || action === "batch_down") {
+  // --- batch stage: 4-way rating + quick reject reasons, never posts ---
+  if (BATCH_ACTIONS[action]) {
     const deal = await kvJson(env, `pending:${mid}`, null);
-    await tg(env, "editMessageReplyMarkup", {
-      chat_id: chatId, message_id: mid, reply_markup: { inline_keyboard: [] },
+    await tg(env, "editMessageText", {
+      chat_id: chatId,
+      message_id: mid,
+      text: `${cb.message.text || ""}\n\n— ${BATCH_ACTIONS[action].note}`,
+      link_preview_options: { is_disabled: true },
+      reply_markup: { inline_keyboard: [] },
     });
     if (!deal) return;
     await logDecision(env, {
@@ -410,9 +446,41 @@ async function handleCallback(env, cb) {
       temperature: deal.temperature ?? "",
       shop: deal.merchant || deal.link_host || "",
     });
-    if (action === "batch_down") {
-      await env.DEALBOT.put(`awaiting:${chatId}`, String(mid), { expirationTtl: 3600 });
-    }
+    await env.DEALBOT.delete(`pending:${mid}`);
+    return;
+  }
+
+  if (action === "batch_never") {
+    await tg(env, "editMessageReplyMarkup", {
+      chat_id: chatId,
+      message_id: mid,
+      reply_markup: BATCH_NEVER_REASON_KB,
+    });
+    return;
+  }
+
+  if (action.startsWith("batch_reason:")) {
+    const key = action.slice("batch_reason:".length);
+    const reason = BATCH_NEVER_REASONS[key] ?? "";
+    const deal = await kvJson(env, `pending:${mid}`, null);
+    const note = reason ? `❌ Never (${reason})` : "❌ Never";
+    await tg(env, "editMessageText", {
+      chat_id: chatId,
+      message_id: mid,
+      text: `${cb.message.text || ""}\n\n— ${note}`,
+      link_preview_options: { is_disabled: true },
+      reply_markup: { inline_keyboard: [] },
+    });
+    if (!deal) return;
+    await logDecision(env, {
+      decision: "batch_never",
+      title: deal.title,
+      link: deal.link,
+      temperature: deal.temperature ?? "",
+      shop: deal.merchant || deal.link_host || "",
+      my_reason: reason,
+    });
+    await env.DEALBOT.delete(`pending:${mid}`);
     return;
   }
 
@@ -705,7 +773,7 @@ async function handleMessage(env, msg) {
         "/draft <description> — write a post from free text\n" +
         "  add a line \"link: https://...\" for a Zum Deal button\n" +
         "/missed <url> <why> — log a deal the filter wrongly rejected\n" +
-        "/batch [n] — raw deals with 👍/👎 for rule training (never posts)\n" +
+        "/batch [n] — raw deals with 4-way rating for rule training (never posts)\n" +
         "/status — worker health",
     });
     return;
