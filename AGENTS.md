@@ -123,15 +123,17 @@ This was learned the hard way — see "Gotchas".
   `rules.md` via the Gemini Decisions API (`v1beta/decisions`) at $0.10/1M input
   and $0 output tokens. Uses a calibrated threshold of 0.10 (with Top-K
   fallback ensuring the top 4–6 highest-scoring deals pass to Stage 2) and
-  fact-enriched instructions. Stage 2 (Flash) runs on survivors to compute TCO
-  math and the Telegram reason. Drops passive background run costs by ~88% while
+  passes up to 15 survivors (`STAGE2_MAX_SURVIVORS`) to Stage 2 (Flash) to
+  compute TCO math and the Telegram reason (final DM picks remain capped at
+  `max_candidates = 10`). Drops passive background run costs by ~88% while
   preventing zero-deal bottlenecks.
 
-- **Black Friday / Cyber Week policy exception.** Relaxes the 50% discount floor
-  down to 20%+ for premium tech (Apple, Sony, Bose, Pixel), top home appliances
-  (Dyson, Philips, De'Longhi, Braun, Roborock, Ninja), essential German utilities
-  (Ostrom, Vattenfall energy switch bonuses), and banking/fintech (C24, Revolut,
-  N26, DKB, ING, PayPal).
+- **Year-round 20–30%+ floor for halo tech & top home appliances.** Relaxes the
+  50% discount floor down to 20–30%+ year-round for premium tech (Apple, Sony,
+  Bose, Sonos, Pixel, LG/Samsung OLED), top home appliances (Dyson, Philips,
+  De'Longhi, Braun, Roborock, Dreame, Ninja, Oral-B iO, Bosch Pro), essential
+  German utilities (Ostrom, Vattenfall energy switch bonuses), and
+  banking/fintech (C24, Revolut, N26, DKB, ING, PayPal).
 
 - **Custom image workflow via Telegram DM.** Original mydealz images are omitted
   by default. The owner attaches custom generated images directly in the DM edit
@@ -140,9 +142,10 @@ This was learned the hard way — see "Gotchas".
   button to automatically condense the post text via Gemini to < 1,024 chars.
 
 - **Zero-risk pre-filter in Python.** Hard rejects (Shein/AliExpress/Temu, car
-  tires, vapes, gambling, console games) are dropped in Python before any API
-  call. Never filters on price so €0 deals, freebies, and rare cheap
-  subscription gems (e.g. €2.54 Gemini Pro) are completely protected.
+  tires/leasing/VW/Cupra/Skoda, vapes, gambling, console games & gaming gift
+  cards) are dropped in Python before any API call. Never filters on price so €0
+  deals, freebies, and rare cheap subscription gems (e.g. €2.54 Gemini Pro) are
+  completely protected.
 
 ---
 

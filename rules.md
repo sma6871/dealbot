@@ -99,19 +99,21 @@ Do NOT apply the 50% single-product rule to these:
   **E.ON**, or Check24/Verivox energy bonus promos with transparent pricing and
   monthly cancellation).
 
-## Black Friday & Cyber Week season — special pricing rules
+## Halo tech & top home appliances — relaxed pricing rules (year-round)
 
-During Black Friday / Cyber Week (late November), premium products rarely drop
-by 50%. Do NOT enforce the 50% discount floor during this period:
+Premium flagship tech and top-tier home appliances rarely drop by 50%, even
+during major sales. Do NOT enforce the 50% discount floor for these:
 
-- A discount of **20%+ under normal/Idealo price** is plenty for:
+- A genuine discount of **20–30%+ under normal/Idealo price** is enough for:
   - **Halo tech & electronics:** Apple (MacBook, iPhone, iPad, Apple Watch),
-    Sony (WH-1000XM headphones, cameras), Bose, Google Pixel, Samsung (OLED TVs,
-    Galaxy Ultra).
+    Sony (WH-1000XM headphones, cameras), Bose, Sonos, Google Pixel,
+    LG / Samsung OLED TVs, Galaxy Ultra.
   - **Top home appliances:** Dyson (vacuums, haircare), Philips (Sonicare,
-    Airfryer), De'Longhi (espresso machines), Braun (Series 8/9 razors),
-    Roborock & Dreame (robot vacuums), Ninja (air fryers, blenders), Bosch Pro.
-  - **Major curated hubs:** Central Amazon / MediaMarkt Black Week threads.
+    Airfryer, OneBlade), De'Longhi (espresso machines), Braun (Series 8/9
+    razors), Roborock & Dreame (robot vacuums), Ninja (air fryers, blenders),
+    Oral-B iO, Bosch Pro.
+  - **Major curated hubs:** Central Amazon / MediaMarkt sale event threads
+    (Black Week, Prime Day, Christmas/Winter sales).
 
 ## Free physical items
 
@@ -140,7 +142,7 @@ price) AND falls into one of these categories:
 - **Top home appliances:** Premium kitchen, cleaning, coffee, and grooming gear
   from top brands (Dyson, Philips Sonicare/Airfryer, De'Longhi espresso
   machines, Braun Series razors, Roborock / Dreame robot vacuums, Ninja, Bosch
-  Pro) at a standout price (30%+ normally, 20%+ during Black Friday).
+  Pro) at a standout price (20–30%+ under normal/Idealo price).
 
 ## Mobile contracts — a core category, but be selective on SIM-only
 

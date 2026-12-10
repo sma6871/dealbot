@@ -19,6 +19,7 @@ import mydealz
 from providers import REGISTRY, call_gemini_decision
 
 PENDING_TTL = 60 * 60 * 24 * 3  # 3 days, matches the Worker
+STAGE2_MAX_SURVIVORS = 15
 
 
 # ---------- env ----------
@@ -59,9 +60,10 @@ BLOCKED_MERCHANTS = {
 }
 
 BLOCKED_KEYWORDS = [
-    # Car maintenance (audience has no car)
+    # Cars & leasing (audience has no car)
     "winterreifen", "sommerreifen", "ganzjahresreifen", "autobatterie",
-    "kfz-versicherung", "motoröl",
+    "kfz-versicherung", "motoröl", "leasing", "volkswagen", "cupra", "skoda",
+    "auto-abo", "tageszulassung",
     # Tobacco & vapes
     "vape", "e-zigarette", "tabak", "liquid",
     # Gambling
@@ -69,6 +71,7 @@ BLOCKED_KEYWORDS = [
     # Video games
     "[ps5]", "[ps4]", "[playstation 5]", "[playstation 4]", "[playstation store]",
     "[xbox]", "[nintendo switch]", "steam key", "playstation 5", "playstation 4",
+    "playstation guthaben", "psn guthaben", "nintendo eshop", "xbox game pass",
 ]
 
 
@@ -305,9 +308,9 @@ def score_two_stage(deals):
 
         passed_ids = {d["id"] for d in survivors}
 
-        # Sort survivors by stage 1 score descending if more than max_candidates
+        # Sort survivors by stage 1 score descending if more than STAGE2_MAX_SURVIVORS
         survivors.sort(key=lambda x: x.get("_stage1_score", 0.0), reverse=True)
-        survivors = survivors[: config.MAX_CANDIDATES]
+        survivors = survivors[:STAGE2_MAX_SURVIVORS]
         s2_ids = {d["id"] for d in survivors}
 
         for idx, s in ranked:
