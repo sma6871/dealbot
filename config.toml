@@ -29,7 +29,7 @@ api_key_env = "GEMINI_API_KEY"
 
 [decision]
 enabled = true
-model = "gemini-decision-1"
+model = "gemini-decision-2"
 threshold = 0.10
 api_key_env = "GEMINI_API_KEY"
 

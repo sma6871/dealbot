@@ -119,7 +119,7 @@ This was learned the hard way — see "Gotchas".
   domain, populated for every deal) to name the shop. The real outgoing URL is
   NOT obtainable — see Gotchas.
 
-- **Two-stage scoring with `gemini-decision-1`.** Evaluates deals against
+- **Two-stage scoring with `gemini-decision-2`.** Evaluates deals against
   `rules.md` via the Gemini Decisions API (`v1beta/decisions`) at $0.10/1M input
   and $0 output tokens. Uses a calibrated threshold of 0.10 (with Top-K
   fallback ensuring the top 4–6 highest-scoring deals pass to Stage 2) and
@@ -162,7 +162,7 @@ Cloudflare secrets. The handler's bugs (below) hid this by reporting success.
 in `data/log.csv` (70 candidates, 7 sent, 3 missed). `rules.md` and `brands.md`
 were updated from those actual decisions.
 
-**Cost:** Reduced via the two-stage pipeline. Stage 1 (`gemini-decision-1` at
+**Cost:** Reduced via the two-stage pipeline. Stage 1 (`gemini-decision-2` at
 $0.10/M input, $0 output) drops non-qualifying runs for ~$0.001. Stage 2 (Flash)
 only runs on survivor deals (~2k tokens instead of 18k) to compute TCO math and
 Telegram reasons. €5/month spend cap remains safe.
@@ -308,7 +308,7 @@ Each of these cost real time. Don't rediscover them.
   Deliberate: drafting is template-filling with the facts already supplied,
   scoring is judgment against a rulebook. Don't unify them.
 
-- **Gemini Decisions API emits zero output tokens.** `gemini-decision-1` on
+- **Gemini Decisions API emits zero output tokens.** `gemini-decision-2` on
   `v1beta/decisions` returns an `answers` object where `noul` is the calibrated
   Yes probability (0.0 to 1.0). Pricing is $0.10/1M input and $0 output tokens.
   If it errors, `score_two_stage` falls back to direct Flash scoring.
